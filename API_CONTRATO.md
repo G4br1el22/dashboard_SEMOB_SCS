@@ -1,6 +1,17 @@
-# Contrato da API SEMOB versão local 1
+# Contrato da API
 
-A mesma API serve Flutter e relatórios. Base local real http://127.0.0.1:8765; demonstração explícita http://127.0.0.1:8766. OpenAPI interativo em /docs. O cliente não recebe URI MongoDB.
+A mesma API atende o aplicativo e a geração de relatórios. Com o banco real ela fica em http://127.0.0.1:8765 e, no modo demonstração, em http://127.0.0.1:8766. A documentação interativa (OpenAPI) fica em /docs.
+
+## Login
+
+Todas as rotas abaixo, menos `/api/health` e `/api/auth/login`, exigem o cabeçalho `Authorization: Bearer <token>`. Sem token válido a resposta é 401.
+
+| Método e caminho | Resposta |
+| --- | --- |
+| POST /api/auth/login | Recebe `{"usuario": "...", "senha": "..."}`. Devolve `token`, `expira_em`, `usuario`, `nome` e `perfil`. 401 se usuário ou senha estiverem errados; 429 depois de cinco erros seguidos. |
+| GET /api/auth/eu | Dados do usuário do token. |
+
+O token é um JWT assinado com HS256 e vale 8 horas (`SEMOB_TOKEN_HORAS`). A senha fica no banco só como hash PBKDF2-SHA256.
 
 ## Rotas
 
@@ -15,7 +26,8 @@ A mesma API serve Flutter e relatórios. Base local real http://127.0.0.1:8765; 
 | GET /api/linhas | Mesmo objeto, incluindo linhas e mesmos filtros temporais. |
 | GET /api/relatorios | tipos, recentes, fonte, data_inicio e data_fim. |
 | POST /api/relatorios/gerar | 201 e metadados do arquivo persistido. |
-| GET /api/relatorios/{id}/download | PDF/XLSX com Content-Disposition attachment; 404 se inexistente. |
+| GET /api/relatorios/{id}/link | Devolve `{"url": ...}` com um link de download que vale 2 minutos. |
+| GET /api/relatorios/{id}/download | PDF/XLSX com Content-Disposition attachment; 404 se inexistente. Aceita o token no cabeçalho ou a `chave` do link temporário. |
 
 ## Filtros
 
@@ -55,9 +67,8 @@ A listagem retorna apenas formatos implementados, PDF e XLSX. O POST retorna id 
 
 422: filtros inválidos, intervalo acima de 366 dias, tipo de relatório inválido ou exportação de período sem dados. 503: Mongo não configurado, inacessível ou consulta extensa. 404: relatório não encontrado. O JSON de erro contém detail com mensagem pública, sem URI, senha ou documentos originais.
 
-Consultas leem no máximo 200.000 registros, com timeout de 25 segundos e cache de até 15 segundos. A projeção permite somente campos operacionais conhecidos. Não existe parâmetro para consulta MongoDB arbitrária. A aplicação deve permanecer em loopback: não há autenticação para publicação pública.
+Consultas leem no máximo 200.000 registros, com timeout de 25 segundos e cache de até 15 segundos. A projeção permite somente campos operacionais conhecidos. Não existe parâmetro para consulta MongoDB arbitrária. Por padrão a API só responde no próprio computador; para liberar na rede local use `start.ps1 -Rede`.
 
+## Campo de viagens
 
-## Esquema real confirmado
-
-Verificado em 08/11/2026: viagens do resumo usam nrViagensRealiz; viagens de operacao_linha_diaria usam nrViagens. A projeção permite ambos e a agregação seleciona o campo conforme a família, sem duplicar valores. A instância contém dados até [data privada omitida].
+Na tabela do município as viagens vêm no campo `nrViagensRealiz`; na tabela por linha, em `nrViagens`. A API escolhe o campo conforme a tabela usada em cada dia, sem somar as duas.

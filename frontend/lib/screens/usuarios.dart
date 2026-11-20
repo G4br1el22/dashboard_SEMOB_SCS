@@ -265,7 +265,7 @@ class _UsuariosScreenState extends State<UsuariosScreen> {
           SizedBox(
             height: 40,
             child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-              Text('${lista.length} usuários',
+              Text(lista.length == 1 ? '1 usuário' : '${lista.length} usuários',
                   style: const TextStyle(
                       fontSize: 13, color: AppColors.textoSuave)),
               const SizedBox(width: 8),

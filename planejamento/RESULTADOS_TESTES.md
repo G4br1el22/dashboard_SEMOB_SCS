@@ -4,9 +4,9 @@
 
 | Conjunto | Ferramenta | Quantidade | O que cobre |
 | --- | --- | --- | --- |
-| API | pytest | 38 | Cálculo dos indicadores, filtros, contrato das rotas, relatórios PDF/XLSX, configuração e login |
+| API | pytest | 47 | Cálculo dos indicadores, filtros, contrato das rotas, relatórios PDF/XLSX, configuração, login e cadastro de usuários |
 | Importador | unittest | 5 | Conversão de datas e decimais, rejeição de número inválido, escolha do relatório mensal e reimportação sem duplicar |
-| Aplicativo | flutter test | 10 | Leitura do JSON da API, filtros, erro e nova tentativa, login e layout sem rolagem em quatro tamanhos de tela e no celular |
+| Aplicativo | flutter test | 11 | Leitura do JSON da API, filtros, erro e nova tentativa, login, cadastro de usuário e layout sem rolagem em quatro tamanhos de tela e no celular |
 
 Os testes usam dados fictícios e não dependem do banco real.
 

@@ -12,6 +12,7 @@ A SEMOB recebe os dados do transporte coletivo em relatórios HTML enviados por 
 - **Financeiro**: vendas de créditos de transporte por dia.
 - **Linhas**: tabela com todas as linhas, com ordenação e páginas.
 - **Relatórios**: gera PDF e planilha XLSX do período escolhido.
+- **Usuários** (só para administradores): cria, edita, desativa e troca a senha de quem acessa o painel.
 
 O painel foi pensado para ficar aberto em uma TV: em telas largas tudo cabe sem rolagem e os números crescem junto com a tela. No celular o layout vira uma coluna com rolagem normal. O botão de apresentação, na barra superior, troca de tela sozinho a cada 20 segundos.
 
@@ -33,7 +34,7 @@ Precisa de Python 3.13 e Git instalados.
 2. Para ver o painel com dados fictícios, abra `Demonstracao SEMOB.cmd`. O endereço é http://127.0.0.1:8766 e o usuário de demonstração está em `backend/.env.example`.
 3. Para usar o banco real:
    - abra `Configurar MongoDB.cmd` e informe usuário, senha e endereço do cluster;
-   - crie um usuário do painel: `.venv\Scripts\python.exe -m backend.tools.criar_usuario maria "Maria Silva"`;
+   - defina o administrador inicial em `backend/.env` (`SEMOB_ADMIN_USUARIO` e `SEMOB_ADMIN_SENHA`);
    - abra `Iniciar SEMOB.cmd` (http://127.0.0.1:8765).
 4. `Parar SEMOB.cmd` encerra os servidores.
 
@@ -57,7 +58,7 @@ Com as extensões Flutter e Python instaladas, a tecla F5 sobe a API e abre o ap
 
 ## Login
 
-Toda rota de dados exige login. A senha é guardada no banco apenas como hash (PBKDF2-SHA256 com sal) e o login devolve um token JWT que vale 8 horas. Depois de cinco senhas erradas seguidas o usuário fica bloqueado por alguns minutos. Os usuários ficam na coleção `usuarios` do MongoDB; no modo demonstração existe um único usuário definido na configuração.
+Toda rota de dados exige login. A senha é guardada no banco apenas como hash (PBKDF2-SHA256 com sal) e o login devolve um token JWT que vale 8 horas. Depois de cinco senhas erradas seguidas o usuário fica bloqueado por alguns minutos. Existem dois perfis: **consulta**, que vê o painel e gera relatórios, e **administrador**, que também gerencia os usuários. O primeiro administrador é definido no `backend/.env` e entra mesmo com a coleção vazia; os demais são cadastrados por ele na tela Usuários e ficam na coleção `usuarios` do MongoDB. O usuário de banco da aplicação precisa de leitura e escrita nessa coleção. No modo demonstração os usuários ficam só na memória.
 
 ## Testes
 
@@ -69,7 +70,7 @@ flutter analyze
 flutter test
 ```
 
-São 38 testes da API, 5 do importador e 10 do aplicativo. Os do aplicativo conferem, entre outras coisas, que nenhuma tela precisa de rolagem em quatro tamanhos de tela (notebook, TV Full HD, 16:10 e 4:3).
+São 47 testes da API, 5 do importador e 11 do aplicativo. Os do aplicativo conferem, entre outras coisas, que nenhuma tela precisa de rolagem em quatro tamanhos de tela (notebook, TV Full HD, 16:10 e 4:3).
 
 ## Organização das pastas
 
@@ -77,7 +78,7 @@ São 38 testes da API, 5 do importador e 10 do aplicativo. Os do aplicativo conf
 backend/
   main.py            aplicação FastAPI e rotas
   config/            configuração e conexão com o MongoDB
-  routes/auth.py     login
+  routes/            login e cadastro de usuários
   repositories/      leitura dos dados e dos usuários
   services/          cálculo dos indicadores, senhas/tokens e relatórios
   tools/             importador dos relatórios HTML e scripts de apoio
@@ -86,7 +87,7 @@ frontend/
   lib/core/          tema, escala de tela, sessão e cliente HTTP
   lib/models/        modelos dos dados que vêm da API
   lib/repositories/  acesso à API (e dados fictícios para desenvolvimento)
-  lib/screens/       login e as seis telas
+  lib/screens/       login, as seis telas do painel e a tela de usuários
   lib/widgets/       componentes reutilizados pelas telas
   test/              testes do aplicativo
 planejamento/        requisitos, casos de uso, dicionário de dados e modelos

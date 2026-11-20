@@ -14,6 +14,7 @@ Ligação entre requisito, código e teste. Os requisitos estão em [REQUISITOS.
 | RF13 | `repositories/data.py` (`DemoRepository`) | `test_mongo_unconfigured_is_503_not_demo` |
 | RF14, RNF04 | `routes/auth.py`, `services/auth.py`, `screens/login.dart` | `backend/tests/test_auth.py` (9 testes); "login valida campos vazios e mostra o erro da API" |
 | RNF05 | `services/auth.py` (`LoginAttempts`) | `test_bloqueio_apos_varias_senhas_erradas` |
+| RF16 | `routes/users.py`, `repositories/users.py`, `screens/usuarios.dart` | `backend/tests/test_usuarios.py` (9 testes); "administrador cria um usuário pela tela" |
 | RF15 | `core/escala.dart` | "todas as telas cabem sem rolagem" em notebook, TV Full HD, 16:10 e 4:3; "todas as telas abrem no celular" |
 | RNF06, RNF10 | `repositories/data.py`, `services/dashboard.py` | `test_decimal128_precision_and_missing_field`, `test_partial_interval_and_no_fabricated_comparison` |
 | RNF02 | `tools/configurar_banco.py` | `backend/tests/test_configuration.py` |

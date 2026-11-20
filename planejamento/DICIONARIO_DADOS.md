@@ -36,7 +36,7 @@ Banco `semob` no MongoDB Atlas.
 | `usuario` | texto, único | Nome de login, em minúsculas |
 | `nome` | texto | Nome que aparece no painel |
 | `senha` | texto | Hash no formato `pbkdf2$iterações$sal$hash` |
-| `perfil` | texto | `consulta`, `gestor` ou `admin` |
+| `perfil` | texto | `consulta` ou `admin` |
 | `ativo` | booleano | Usuário desativado não entra |
 | `atualizado_em` | data | Última alteração |
 

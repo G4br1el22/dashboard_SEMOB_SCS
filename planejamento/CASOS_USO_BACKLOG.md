@@ -11,7 +11,7 @@
 | UC05 Gerar relatório | Escolher o período, gerar PDF ou XLSX e baixar | Sem dados: a geração é recusada |
 | UC06 Apresentar na TV | Ligar o modo apresentação e deixar o painel trocar de tela sozinho | — |
 | UC07 Importar relatórios | Rodar o importador na pasta com os HTML recebidos | Arquivo com colunas diferentes do esperado: é rejeitado e nada é gravado |
-| UC08 Cadastrar usuário | Rodar o script de cadastro informando usuário, nome e senha | Senha com menos de 8 caracteres: recusada |
+| UC08 Gerenciar usuários | O administrador abre a tela Usuários e cria, edita, desativa ou troca a senha de um usuário | Login repetido ou senha com menos de 8 caracteres: recusado. Quem não é administrador não vê a tela |
 
 ## Cenários de aceitação
 
@@ -27,6 +27,5 @@
 
 1. Receber os dados direto da Smart Data, sem passar por e-mail.
 2. Incluir receita tarifária e custo quando a secretaria tiver essas informações.
-3. Tela de cadastro de usuários dentro do painel.
-4. Publicar em um servidor da prefeitura com HTTPS.
-5. Detectar automaticamente dias fora do padrão (anomalias).
+3. Publicar em um servidor da prefeitura com HTTPS.
+4. Detectar automaticamente dias fora do padrão (anomalias).

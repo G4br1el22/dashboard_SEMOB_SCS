@@ -19,6 +19,7 @@
 | RF13 | Ter um modo de demonstração com dados fictícios, identificado na tela | `DemoRepository` |
 | RF14 | Exigir login com usuário e senha para ver os dados | `routes/auth.py`, tela de login |
 | RF15 | Caber em uma TV sem rolagem e funcionar também no celular | `core/escala.dart` |
+| RF16 | Administrador cadastra, edita e desativa usuários pelo painel | `routes/users.py`, tela Usuários |
 
 ## Não funcionais
 
@@ -26,7 +27,7 @@
 | --- | --- |
 | RNF01 | Conexão com o MongoDB Atlas sempre com TLS |
 | RNF02 | Senhas e chaves ficam em `backend/.env`, que não vai para o Git |
-| RNF03 | O painel só lê o banco; quem escreve é o importador e o cadastro de usuários |
+| RNF03 | Os dados da operação são só lidos pelo painel; a única escrita é na coleção de usuários |
 | RNF04 | Senha de usuário guardada como hash (PBKDF2-SHA256 com sal); sessão por token JWT de 8 horas |
 | RNF05 | Bloqueio temporário depois de cinco senhas erradas |
 | RNF06 | Dinheiro e quilometragem em decimal exato, sem ponto flutuante |

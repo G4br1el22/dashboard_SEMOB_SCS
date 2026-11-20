@@ -13,6 +13,16 @@ Todas as rotas abaixo, menos `/api/health` e `/api/auth/login`, exigem o cabeça
 
 O token é um JWT assinado com HS256 e vale 8 horas (`SEMOB_TOKEN_HORAS`). A senha fica no banco só como hash PBKDF2-SHA256.
 
+## Usuários
+
+Rotas exclusivas do perfil `admin`; outros perfis recebem 403.
+
+| Método e caminho | Resposta |
+| --- | --- |
+| GET /api/usuarios | `{"usuarios": [...]}` com `usuario`, `nome`, `perfil` e `ativo`. A senha nunca é devolvida. |
+| POST /api/usuarios | Cria um usuário. Recebe `usuario` (3 a 40 caracteres, sem espaços), `nome`, `senha` (mínimo 8) e `perfil` (`consulta` ou `admin`). 409 se o login já existir. |
+| PUT /api/usuarios/{usuario} | Altera `nome`, `senha`, `perfil` ou `ativo`; só os campos enviados mudam. 404 se não existir; 400 se o administrador tentar desativar ou rebaixar a si mesmo. |
+
 ## Rotas
 
 | Método e caminho | Resposta |

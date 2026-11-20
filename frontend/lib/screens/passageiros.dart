@@ -120,7 +120,7 @@ class _Resumo extends StatelessWidget {
 
     return Cartao(
       titulo: 'Movimento no período',
-      child: Column(children: [
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         item('Média por dia', fmtInt(soma / dias.length),
             '${dias.length} dias com dado'),
         const Divider(height: 18),

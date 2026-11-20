@@ -1,6 +1,7 @@
 fastapi==0.121.0
 uvicorn==0.38.0
 pymongo==4.15.4
+PyJWT==2.10.1
 python-dotenv==1.2.1
 lxml==6.0.2
 httpx==0.28.1

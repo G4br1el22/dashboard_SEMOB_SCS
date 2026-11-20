@@ -14,6 +14,10 @@ class UserExists(Exception):
     pass
 
 
+class FixedUser(Exception):
+    """Tentativa de alterar o administrador inicial, que só muda na configuração do servidor."""
+
+
 def new_user(username, name, password, profile):
     return {"usuario": username.lower(), "nome": name, "perfil": profile, "ativo": True,
             "senha": hash_password(password), "atualizado_em": datetime.now(timezone.utc)}
@@ -37,6 +41,13 @@ class MongoUsers:
     def __init__(self, settings, client=None):
         self.settings = settings
         self.client = client
+        # Administrador inicial, definido no backend/.env. Não fica no banco.
+        self.fixed = None
+        if settings.admin_user and settings.admin_password:
+            self.fixed = new_user(settings.admin_user, "Administrador", settings.admin_password, "admin")
+
+    def is_fixed(self, username):
+        return self.fixed is not None and username.lower() == self.fixed["usuario"]
 
     @property
     def collection(self):
@@ -46,18 +57,26 @@ class MongoUsers:
 
     def find(self, username):
         """Usuário ativo com esse login, ou None. Usado no login."""
+        if self.is_fixed(username):
+            return self.fixed
         try:
             return self.collection.find_one({"usuario": username.lower(), "ativo": True}, {"_id": 0})
         except PyMongoError:
             raise DataUnavailable(SEM_ACESSO) from None
 
     def list(self):
+        first = []
+        if self.fixed:
+            first = [{"usuario": self.fixed["usuario"], "nome": self.fixed["nome"], "perfil": "admin",
+                      "ativo": True, "fixo": True}]
         try:
-            return list(self.collection.find({}, {"_id": 0, "senha": 0}).sort("usuario", 1))
+            return first + list(self.collection.find({}, {"_id": 0, "senha": 0}).sort("usuario", 1))
         except PyMongoError:
             raise DataUnavailable(SEM_ACESSO) from None
 
     def create(self, username, name, password, profile="consulta"):
+        if self.is_fixed(username):
+            raise UserExists()
         try:
             self.collection.create_index("usuario", unique=True)
             self.collection.insert_one(new_user(username, name, password, profile))
@@ -68,6 +87,8 @@ class MongoUsers:
 
     def update(self, username, **fields):
         """Devolve False quando o usuário não existe."""
+        if self.is_fixed(username):
+            raise FixedUser()
         try:
             result = self.collection.update_one({"usuario": username.lower()}, {"$set": changes(**fields)})
             return result.matched_count == 1

@@ -22,6 +22,9 @@ class Settings:
     hosts: tuple = ("localhost", "127.0.0.1")
     demo_user: str = "demo"
     demo_password: str = "demo"
+    # Administrador inicial: entra mesmo antes de existir alguém na coleção de usuários.
+    admin_user: str = ""
+    admin_password: str = ""
 
     @classmethod
     def load(cls):
@@ -35,7 +38,9 @@ class Settings:
                    source, path if path.is_absolute() else ROOT / path,
                    secret=load_secret(), token_hours=int(os.getenv("SEMOB_TOKEN_HORAS", "8")),
                    hosts=hosts, demo_user=os.getenv("SEMOB_DEMO_USUARIO", "demo"),
-                   demo_password=os.getenv("SEMOB_DEMO_SENHA", "demo"))
+                   demo_password=os.getenv("SEMOB_DEMO_SENHA", "demo"),
+                   admin_user=os.getenv("SEMOB_ADMIN_USUARIO", ""),
+                   admin_password=os.getenv("SEMOB_ADMIN_SENHA", ""))
 
 
 def load_secret():

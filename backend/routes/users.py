@@ -4,7 +4,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
-from backend.repositories.users import UserExists
+from backend.repositories.users import FixedUser, UserExists
 
 Perfil = Literal["consulta", "admin"]
 LOGIN = r"^[a-zA-Z0-9._-]{3,40}$"
@@ -51,8 +51,12 @@ def create_users_router(users, require_user):
         # O administrador não pode tirar o próprio acesso e ficar trancado para fora.
         if username.lower() == admin["sub"] and (body.ativo is False or body.perfil == "consulta"):
             raise HTTPException(status_code=400, detail="Você não pode desativar nem rebaixar o seu próprio usuário.")
-        found = users.update(username, name=body.nome.strip() if body.nome else None, profile=body.perfil,
-                             active=body.ativo, password=body.senha)
+        try:
+            found = users.update(username, name=body.nome.strip() if body.nome else None, profile=body.perfil,
+                                 active=body.ativo, password=body.senha)
+        except FixedUser:
+            raise HTTPException(status_code=400, detail="O administrador inicial só é alterado na configuração "
+                                                        "do servidor (backend/.env).") from None
         if not found:
             raise HTTPException(status_code=404, detail="Usuário não encontrado.")
         return {"usuario": username.lower()}

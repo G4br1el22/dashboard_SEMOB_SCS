@@ -12,12 +12,7 @@ from backend.main import create_app
 from backend.models.schemas import Filters
 from backend.repositories.data import DemoRepository, MongoRepository
 from backend.services.dashboard import build_dashboard
-
-
-@pytest.fixture
-def client(tmp_path):
-    with TestClient(create_app(Settings(source="demo", report_dir=tmp_path))) as c:
-        yield c
+from backend.tests.conftest import auth_headers
 
 
 def custom_filters(start="2026-09-01", end="2026-09-30", **extra):
@@ -115,7 +110,8 @@ def test_contract_routes(client, route):
 
 
 def test_mongo_unconfigured_is_503_not_demo(tmp_path):
-    with TestClient(create_app(Settings(uri="", report_dir=tmp_path))) as c:
+    settings = Settings(uri="", report_dir=tmp_path)
+    with TestClient(create_app(settings), headers=auth_headers(settings)) as c:
         assert c.get("/api/health").status_code == 200
         assert c.get("/api/status").status_code == 503
         response = c.get("/api/visao-geral")
@@ -155,7 +151,8 @@ def test_xlsx_export_matches_same_filters_and_persists(client, tmp_path):
     assert book["Resumo"]["B8"].value is None
     assert book["Diário"].max_row == 4
     assert book["Linhas"].max_row == 2
-    with TestClient(create_app(Settings(source="demo", report_dir=tmp_path))) as restarted:
+    settings = Settings(source="demo", report_dir=tmp_path)
+    with TestClient(create_app(settings), headers=auth_headers(settings)) as restarted:
         assert restarted.get("/api/relatorios").json()["recentes"][0]["id"] == metadata["id"]
 
 

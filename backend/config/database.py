@@ -25,6 +25,9 @@ class Settings:
     # Administrador inicial: entra mesmo antes de existir alguém na coleção de usuários.
     admin_user: str = ""
     admin_password: str = ""
+    # Usuário comum (perfil consulta) definido do mesmo jeito. Opcional.
+    viewer_user: str = ""
+    viewer_password: str = ""
 
     @classmethod
     def load(cls):
@@ -40,7 +43,9 @@ class Settings:
                    hosts=hosts, demo_user=os.getenv("SEMOB_DEMO_USUARIO", "demo"),
                    demo_password=os.getenv("SEMOB_DEMO_SENHA", "demo"),
                    admin_user=os.getenv("SEMOB_ADMIN_USUARIO", ""),
-                   admin_password=os.getenv("SEMOB_ADMIN_SENHA", ""))
+                   admin_password=os.getenv("SEMOB_ADMIN_SENHA", ""),
+                   viewer_user=os.getenv("SEMOB_CONSULTA_USUARIO", ""),
+                   viewer_password=os.getenv("SEMOB_CONSULTA_SENHA", ""))
 
 
 def load_secret():

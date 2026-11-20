@@ -72,7 +72,8 @@ def test_usuario_demo_e_administrador(settings):
 
 def test_administrador_inicial_entra_sem_depender_da_colecao(settings):
     # Banco real sem conexão configurada: só o administrador do .env consegue entrar.
-    real = replace(settings, source="mongo", uri="", admin_user="Chefe", admin_password="senha-do-servidor")
+    real = replace(settings, source="mongo", uri="", admin_user="Chefe", admin_password="senha-do-servidor",
+                   viewer_user="fiscal", viewer_password="senha-do-fiscal")
     with TestClient(create_app(real)) as c:
         login = entrar(c, "chefe", "senha-do-servidor")
         assert login.status_code == 200
@@ -80,6 +81,9 @@ def test_administrador_inicial_entra_sem_depender_da_colecao(settings):
         headers = {"Authorization": "Bearer " + login.json()["token"]}
         assert entrar(c, "chefe", "errada").status_code == 401
         assert entrar(c, "outro", "qualquer-senha").status_code == 503
+        common = entrar(c, "fiscal", "senha-do-fiscal")
+        assert common.json()["perfil"] == "consulta"
+        assert c.get("/api/usuarios", headers={"Authorization": "Bearer " + common.json()["token"]}).status_code == 403
         assert c.get("/api/usuarios", headers=headers).status_code == 503
         assert c.put("/api/usuarios/chefe", json={"nome": "X Y"}, headers=headers).status_code == 400
         assert c.post("/api/usuarios", headers=headers, json={**NOVO, "usuario": "chefe"}).status_code == 409

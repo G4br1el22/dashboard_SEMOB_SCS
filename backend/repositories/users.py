@@ -41,13 +41,17 @@ class MongoUsers:
     def __init__(self, settings, client=None):
         self.settings = settings
         self.client = client
-        # Administrador inicial, definido no backend/.env. Não fica no banco.
-        self.fixed = None
-        if settings.admin_user and settings.admin_password:
-            self.fixed = new_user(settings.admin_user, "Administrador", settings.admin_password, "admin")
+        # Usuários definidos no backend/.env: o administrador inicial e, se
+        # configurado, um usuário de consulta. Não ficam no banco.
+        self.fixed = {}
+        for login, password, name, profile in [
+                (settings.admin_user, settings.admin_password, "Administrador", "admin"),
+                (settings.viewer_user, settings.viewer_password, "Consulta", "consulta")]:
+            if login and password:
+                self.fixed[login.lower()] = new_user(login, name, password, profile)
 
     def is_fixed(self, username):
-        return self.fixed is not None and username.lower() == self.fixed["usuario"]
+        return username.lower() in self.fixed
 
     @property
     def collection(self):
@@ -58,17 +62,15 @@ class MongoUsers:
     def find(self, username):
         """Usuário ativo com esse login, ou None. Usado no login."""
         if self.is_fixed(username):
-            return self.fixed
+            return self.fixed[username.lower()]
         try:
             return self.collection.find_one({"usuario": username.lower(), "ativo": True}, {"_id": 0})
         except PyMongoError:
             raise DataUnavailable(SEM_ACESSO) from None
 
     def list(self):
-        first = []
-        if self.fixed:
-            first = [{"usuario": self.fixed["usuario"], "nome": self.fixed["nome"], "perfil": "admin",
-                      "ativo": True, "fixo": True}]
+        first = [{"usuario": u["usuario"], "nome": u["nome"], "perfil": u["perfil"], "ativo": True, "fixo": True}
+                 for u in self.fixed.values()]
         try:
             return first + list(self.collection.find({}, {"_id": 0, "senha": 0}).sort("usuario", 1))
         except PyMongoError:

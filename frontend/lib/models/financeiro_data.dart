@@ -3,6 +3,13 @@ import 'chart_data.dart';
 import 'kpi_model.dart';
 import 'visao_geral_data.dart' show PontoFinanceiro;
 
+/// Vendas de créditos em um dia (vem da lista "diario" da API).
+class VendaDiaria {
+  final DateTime data;
+  final double? valor;
+  const VendaDiaria(this.data, this.valor);
+}
+
 class FinanceiroData {
   final DatasetInfo info;
   final DateTime dataInicio;
@@ -15,6 +22,7 @@ class FinanceiroData {
   /// Total de passageiros pagantes no período (base dos indicadores "por passageiro").
   final num? pagantes;
   final List<PontoFinanceiro> financeiro;
+  final List<VendaDiaria> vendasDiarias;
 
   const FinanceiroData({
     this.info = const DatasetInfo(),
@@ -26,6 +34,7 @@ class FinanceiroData {
     this.vendasCreditos,
     required this.pagantes,
     required this.financeiro,
+    this.vendasDiarias = const [],
   });
 
   num? get resultado => receita.valor == null || custo.valor == null
@@ -66,5 +75,10 @@ class FinanceiroData {
         financeiro: (j['financeiro'] as List)
             .map((e) => PontoFinanceiro.fromJson(e))
             .toList(),
+        vendasDiarias: [
+          for (final e in (j['diario'] ?? []) as List)
+            VendaDiaria(DateTime.parse(e['data'] as String),
+                numeroJson(e['vendas_creditos'])?.toDouble()),
+        ],
       );
 }

@@ -1,83 +1,74 @@
 import 'package:flutter/material.dart';
 
 import '../core/format.dart';
-import '../models/chart_data.dart';
+import '../core/theme.dart';
+import '../models/filtros.dart';
 import '../models/frota_viagens_data.dart';
 import '../repositories/frota_viagens_repository.dart';
-import '../widgets/bar_chart_demanda.dart';
-import '../widgets/grade_responsiva.dart';
-import '../widgets/kpi_grid.dart';
-import '../widgets/stat_card.dart';
-import '../widgets/tabela_linhas.dart';
-import '../widgets/tela_com_filtros.dart';
+import '../widgets/grafico_serie.dart';
+import '../widgets/indicador.dart';
+import '../widgets/ranking_linhas.dart';
+import '../widgets/tela_painel.dart';
 
 class FrotaViagensScreen extends StatelessWidget {
   /// Opcional (útil em testes). Se nulo, usa mock ou API conforme AppConfig.
   final FrotaViagensRepository? repository;
-  const FrotaViagensScreen({super.key, this.repository});
+  final ValueNotifier<FiltrosDashboard>? filtros;
+  const FrotaViagensScreen({super.key, this.repository, this.filtros});
 
   @override
   Widget build(BuildContext context) {
     final repo = repository ?? criarFrotaViagensRepository();
-    return TelaComFiltros<FrotaViagensData>(
-      titulo: 'Frota e Viagens',
+    return TelaPainel<FrotaViagensData>(
+      titulo: 'Frota e viagens',
+      filtros: filtros,
       carregar: repo.carregar,
       intervalo: (d) => (d.dataInicio, d.dataFim),
       info: (d) => d.info,
-      corpoRolavel: _corpo,
+      linhas: (d) => [for (final l in d.linhas) l.codigo],
+      corpo: _corpo,
     );
   }
 
-  Widget _corpo(FrotaViagensData d, bool largo) {
-    final f = d.frota;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        GradeResponsiva(
-          colunasLargo: 4,
-          children: [
-            StatCard(
-              icone: Icons.directions_bus_outlined,
-              titulo: 'Frota total',
-              valor: fmtInt(f.total),
-              legenda: 'cadastro não disponível',
-            ),
-            StatCard(
-              icone: Icons.check_circle_outline,
-              titulo: 'Em operação',
-              valor: fmtInt(f.emOperacao),
-              legenda: 'máximo diário registrado',
-            ),
-            StatCard(
-              icone: Icons.build_outlined,
-              titulo: 'Em manutenção',
-              valor: fmtInt(f.emManutencao),
-              legenda: '${fmtPct(f.pctManutencao)} indisponível',
-            ),
-            StatCard(
-              icone: Icons.timer_outlined,
-              titulo: 'Idade média',
-              valor: '${fmtDecimal(f.idadeMedia)} anos',
-              legenda:
-                  'meta: até ${fmtDecimal(f.metaIdade).replaceAll(',0', '')} anos',
-            ),
-          ],
+  Widget _corpo(FrotaViagensData d, bool celular) {
+    final km = d.quilometragem.valor;
+    final viagens = d.viagens.valor;
+    final kmPorViagem =
+        km == null || viagens == null || viagens == 0 ? null : km / viagens;
+
+    return GradePainel(
+      celular: celular,
+      indicadores: [
+        Indicador.kpi(d.viagens, Icons.directions_bus_outlined,
+            cor: AppColors.viagens),
+        Indicador.kpi(d.quilometragem, Icons.speed),
+        Indicador(
+          titulo: 'Média por viagem',
+          valor: kmPorViagem == null ? '—' : '${fmtDecimal(kmPorViagem)} km',
+          icone: Icons.straighten,
+          nota: 'quilômetros ÷ viagens',
         ),
-        const SizedBox(height: 22),
-        KpiGrid(
-          kpis: [d.quilometragem, d.viagens],
-          icones: const [Icons.speed, Icons.directions_bus_outlined],
+        Indicador(
+          titulo: 'Veículos em operação',
+          valor: fmtInt(d.frota.emOperacao),
+          icone: Icons.commute,
+          nota: 'pico em um dia do período',
         ),
-        const SizedBox(height: 22),
-        SizedBox(
-            height: 400,
-            child: BarChartDemanda(
-                pontos: d.serie,
-                granularidade: d.granularidade,
-                apenasViagens: true)),
-        const SizedBox(height: 22),
-        TabelaLinhas(
-            linhas: d.linhas, diario: d.granularidade == Granularidade.hora),
+      ],
+      paineis: [
+        Painel(
+          GraficoSerie(
+            titulo: 'Viagens realizadas por dia',
+            rotulos: [for (final p in d.serie) p.rotulo],
+            series: [
+              Serie('Viagens', AppColors.viagens,
+                  [for (final p in d.serie) p.viagens]),
+            ],
+          ),
+          flex: 5,
+        ),
+        Painel(RankingLinhas(linhas: d.linhas), flex: 3),
+        Painel(RankingLinhas(linhas: d.linhas, porKm: true), flex: 3),
       ],
     );
   }

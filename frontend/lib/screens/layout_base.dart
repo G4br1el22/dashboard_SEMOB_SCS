@@ -14,6 +14,7 @@ import 'frota_viagens.dart';
 import 'linhas.dart';
 import 'passageiros.dart';
 import 'relatorios.dart';
+import 'usuarios.dart';
 import 'visao_geral.dart';
 
 class _Aba {
@@ -31,6 +32,9 @@ const _abas = [
   _Aba('Linhas', 'Linhas', Icons.alt_route),
   _Aba('Relatórios', 'Relat.', Icons.description_outlined),
 ];
+
+/// Aba extra, mostrada só para quem tem perfil de administrador.
+const _abaUsuarios = _Aba('Usuários', 'Usuários', Icons.manage_accounts_outlined);
 
 /// Estrutura do painel depois do login: barra superior com as abas (ou menu
 /// inferior no celular) e a tela escolhida embaixo.
@@ -77,11 +81,13 @@ class _LayoutBaseState extends State<LayoutBase> {
         2 => PassageirosScreen(filtros: _filtros),
         3 => FinanceiroScreen(filtros: _filtros),
         4 => LinhasScreen(filtros: _filtros),
-        _ => RelatoriosScreen(filtros: _filtros),
+        5 => RelatoriosScreen(filtros: _filtros),
+        _ => const UsuariosScreen(),
       };
 
   @override
   Widget build(BuildContext context) {
+    final abas = [..._abas, if (Sessao.instancia.perfil == 'admin') _abaUsuarios];
     final tela = KeyedSubtree(key: ValueKey(_indice), child: _tela());
     if (ehCelular(context)) {
       return Scaffold(
@@ -105,7 +111,7 @@ class _LayoutBaseState extends State<LayoutBase> {
           labelTextStyle: const WidgetStatePropertyAll(
               TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
           destinations: [
-            for (final a in _abas)
+            for (final a in abas)
               NavigationDestination(icon: Icon(a.icone), label: a.curto),
           ],
         ),
@@ -114,6 +120,7 @@ class _LayoutBaseState extends State<LayoutBase> {
     return Scaffold(
       body: Column(children: [
         _BarraTopo(
+          abas: abas,
           indice: _indice,
           onAba: (i) => setState(() => _indice = i),
           status: _status,
@@ -127,12 +134,14 @@ class _LayoutBaseState extends State<LayoutBase> {
 }
 
 class _BarraTopo extends StatelessWidget {
+  final List<_Aba> abas;
   final int indice;
   final ValueChanged<int> onAba;
   final Future<StatusFonte> status;
   final bool rodizio;
   final VoidCallback onRodizio;
   const _BarraTopo({
+    required this.abas,
     required this.indice,
     required this.onAba,
     required this.status,
@@ -156,9 +165,9 @@ class _BarraTopo extends StatelessWidget {
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              for (var i = 0; i < _abas.length; i++)
+              for (var i = 0; i < abas.length; i++)
                 _BotaoAba(
-                    aba: _abas[i], ativa: i == indice, onTap: () => onAba(i)),
+                    aba: abas[i], ativa: i == indice, onTap: () => onAba(i)),
             ]),
           ),
         ),

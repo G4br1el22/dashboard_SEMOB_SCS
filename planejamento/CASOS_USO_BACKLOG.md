@@ -1,17 +1,32 @@
-# Casos de uso e backlog de homologação
+# Casos de uso e backlog
+
+## Casos de uso
 
 | Caso | Fluxo principal | Alternativas |
 | --- | --- | --- |
-| UC01 Consultar operação | Abrir painel, selecionar período e linha, visualizar totais e cobertura | Fonte indisponível: mensagem e tentar novamente; intervalo vazio: informar ausência; data inválida: 422 |
-| UC02 Comparar períodos | Selecionar comparação, consultar janelas equivalentes, mostrar variação | Base zero, incompleta ou ausente: omitir percentual |
-| UC03 Exportar consulta | Escolher filtros em Relatórios, gerar PDF/XLSX e baixar | Sem dados: rejeitar geração; ID inexistente: 404; falha de fonte: 503 |
-| UC04 Configurar conexão | Executar configurador, inserir URI oculta, validar leitura, salvar configuração | Acesso negado/rede: não salvar; corrigir credencial ou allowlist |
+| UC01 Entrar no painel | Informar usuário e senha e abrir a visão geral | Senha errada: mensagem de erro. Cinco erros seguidos: bloqueio temporário. Sessão vencida: volta para o login |
+| UC02 Consultar a operação | Escolher período e linha e ver os indicadores | Sem dados no período: aviso. API fora do ar: mensagem e botão de tentar novamente |
+| UC03 Comparar períodos | Escolher a comparação e ver a variação em cada indicador | Período incompleto ou base zero: a variação não aparece |
+| UC04 Analisar as linhas | Abrir a tela Linhas, ordenar por uma coluna e passar as páginas | Sem linhas no período: aviso |
+| UC05 Gerar relatório | Escolher o período, gerar PDF ou XLSX e baixar | Sem dados: a geração é recusada |
+| UC06 Apresentar na TV | Ligar o modo apresentação e deixar o painel trocar de tela sozinho | — |
+| UC07 Importar relatórios | Rodar o importador na pasta com os HTML recebidos | Arquivo com colunas diferentes do esperado: é rejeitado e nada é gravado |
+| UC08 Cadastrar usuário | Rodar o script de cadastro informando usuário, nome e senha | Senha com menos de 8 caracteres: recusada |
 
-Cenários de aceitação:
-- Dada uma tabela diária e uma por linha cobrindo o mesmo dia, quando consultada quilometragem geral, então usar a família diária uma única vez.
-- Dado custo sem origem validada, quando aberto Financeiro, então apresentar indisponibilidade e não mostrar superávit.
-- Dada consulta apenas da linha 101, quando passageiros existem somente em total municipal, então manter passageiros da linha indisponíveis.
-- Dado Mongo não configurado, quando aberta a aplicação real, então responder 503 sem trocar para demo.
-- Dado relatório gerado, quando reiniciado o serviço, então manter sua listagem e download locais.
+## Cenários de aceitação
 
-Próximo backlog: conectar Atlas, confirmar esquema, conciliar totais, validar regras com a SEMOB, obter rubrica e revisar o relatório acadêmico com o grupo. Autenticação/publicação só entram após definição de ambiente e necessidade.
+- Dado um dia que tem relatório diário e relatório por linha, quando consulto a quilometragem geral, então o dia é contado uma vez só.
+- Dado que estou sem login, quando chamo qualquer rota de dados, então recebo 401.
+- Dado um token vencido, quando abro o painel, então volto para a tela de login.
+- Dado o filtro na linha 101, quando abro Passageiros, então a tela mostra o município inteiro, porque não existe passageiro por linha.
+- Dado um período sem nenhum dado, quando tento gerar relatório, então a geração é recusada.
+- Dado um relatório já gerado, quando o servidor reinicia, então ele continua na lista para download.
+- Dada uma TV Full HD ou um notebook, quando abro qualquer tela, então nada precisa de rolagem.
+
+## Backlog (o que ficou para depois)
+
+1. Receber os dados direto da Smart Data, sem passar por e-mail.
+2. Incluir receita tarifária e custo quando a secretaria tiver essas informações.
+3. Tela de cadastro de usuários dentro do painel.
+4. Publicar em um servidor da prefeitura com HTTPS.
+5. Detectar automaticamente dias fora do padrão (anomalias).

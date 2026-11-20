@@ -1,17 +1,14 @@
-# Guia de entrada para o grupo
+# Planejamento e documentação técnica
 
-| Ordem | Integrante | Entrega | Branch de execução sugerida |
-| --- | --- | --- | --- |
-| 1 | Guilherme / Gnune2 | Base, dados e acesso MongoDB | feat/01-base-dados |
-| 2 | Isabela | Negócio, requisitos e modelos | docs/02-requisitos-modelagem |
-| 3 | Gabriel | API e indicadores | feat/03-api-indicadores |
-| 4 | Rebecca | Flutter e integração real | feat/04-frontend-real |
-| 5 | Larissa | Relatórios, integração e entrega | feat/05-relatorios-entrega |
+Documentos de apoio do projeto. A documentação acadêmica completa (modelo da disciplina TTI206) é entregue em PDF pelo Canvas e não fica no repositório.
 
-O [plano inicial e inventário de fontes](PLANO_EQUIPE_SEMOB.md) documenta a pesquisa; a execução sequencial prevalece sobre o paralelismo histórico descrito nele.
-
-## Estado atual
-
-Atualização 08/11/2026: API, Flutter, relatórios e documentação foram implementados e verificados com base sintética explícita. A leitura real do Atlas, a conciliação de km/viagens e a jornada web/exportação foram concluídas após a configuração do acesso. Consulte RESULTADOS_TESTES.md; não trate os registros antigos de planejamento como descrição do código atual.
-
-As etapas avançam após revisão e integração da entrega anterior na base comum.
+| Arquivo | Conteúdo |
+| --- | --- |
+| [VISAO_ESCOPO.md](VISAO_ESCOPO.md) | Problema, objetivo, quem usa e o que entra ou não no projeto |
+| [REQUISITOS.md](REQUISITOS.md) | Requisitos funcionais e não funcionais |
+| [CASOS_USO_BACKLOG.md](CASOS_USO_BACKLOG.md) | Casos de uso, cenários de aceitação e o que ficou para depois |
+| [PROCESSOS.md](PROCESSOS.md) | Como a SEMOB trabalha hoje e como fica com o painel |
+| [DICIONARIO_DADOS.md](DICIONARIO_DADOS.md) | Coleções, campos e de onde sai cada indicador |
+| [RASTREABILIDADE.md](RASTREABILIDADE.md) | Requisito, código e teste correspondente |
+| [RESULTADOS_TESTES.md](RESULTADOS_TESTES.md) | Testes automatizados e como repetir |
+| [modelos/](modelos/) | Diagramas em Mermaid (arquitetura e sequência da consulta) |

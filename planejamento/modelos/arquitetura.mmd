@@ -1,12 +1,13 @@
 flowchart LR
-  HTML[Relatórios HTML autorizados] --> ETL[Importador manual existente]
+  HTML[Relatórios HTML da Smart Data] --> ETL[Importador Python]
   ETL --> Mongo[(MongoDB Atlas)]
   Mongo --> View[View dados_consulta]
-  View --> Read[Repositório de leitura]
-  Demo[Base sintética explícita] --> Read
-  Read --> Rules[Datas e agregações compartilhadas]
-  Rules --> API[FastAPI local]
-  Rules --> Export[Exportação PDF e XLSX]
-  API --> Flutter[Flutter web]
-  Export --> Local[(Arquivos locais persistentes)]
-  Local --> Flutter
+  Mongo --> Usuarios[Coleção usuarios]
+  View --> Repo[Repositório de leitura]
+  Usuarios --> Auth[Login e token JWT]
+  Repo --> Regras[Cálculo dos indicadores]
+  Regras --> API[API FastAPI]
+  Auth --> API
+  Regras --> Export[Relatórios PDF e XLSX]
+  Export --> API
+  API --> App[Aplicativo Flutter: TV, computador e celular]

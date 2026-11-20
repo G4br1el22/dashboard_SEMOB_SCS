@@ -1,7 +1,33 @@
-# Resultados e reproducao
+# Testes
 
-Na preparacao integrada passaram 29 testes backend/configuracao, 5 testes do importador e 5 Flutter. Analise e build web passaram. Jornada em navegador verificou telas, filtros, consulta vazia, erro/nova tentativa e geracao/download PDF/XLSX. As fixtures automaticas sao sinteticas e identificadas.
+## O que é testado
 
-Evidencias operacionais privadas nao acompanham estes commits. Cada integrante revisa seu diff; a verificacao executavel completa acontece na integracao, pois os modulos dependem uns dos outros. O coordenador deve executar instalar.ps1, conferir source=demo e bloquear merge diante de falha.
+| Conjunto | Ferramenta | Quantidade | O que cobre |
+| --- | --- | --- | --- |
+| API | pytest | 38 | Cálculo dos indicadores, filtros, contrato das rotas, relatórios PDF/XLSX, configuração e login |
+| Importador | unittest | 5 | Conversão de datas e decimais, rejeição de número inválido, escolha do relatório mensal e reimportação sem duplicar |
+| Aplicativo | flutter test | 10 | Leitura do JSON da API, filtros, erro e nova tentativa, login e layout sem rolagem em quatro tamanhos de tela e no celular |
 
-Comandos: .venv/Scripts/python.exe -m pytest -q; .venv/Scripts/python.exe -m unittest discover -s backend/tools -p test_import_semob.py; em frontend, flutter analyze e flutter test. O script de integracao executa instalacao, analise, testes e build antes de publicar a branch candidata.
+Os testes usam dados fictícios e não dependem do banco real.
+
+## Como repetir
+
+Na raiz do projeto:
+
+```powershell
+.venv\Scripts\python.exe -m pytest -q
+.venv\Scripts\python.exe -m unittest discover -s backend/tools -p test_import_semob.py
+```
+
+Na pasta `frontend`:
+
+```powershell
+flutter analyze
+flutter test
+```
+
+O `Instalar SEMOB.cmd` roda tudo isso em sequência e só termina com sucesso se todos passarem.
+
+## Conferência com o banco real
+
+Além dos testes automatizados, os totais foram conferidos com consultas feitas direto no MongoDB. Na semana de 08 a 14/09/2026 a consulta direta, a API, a tela e o relatório exportado deram o mesmo resultado: 63.081,40 km e 8.029 viagens. A soma das viagens por linha também bate com o total do município.

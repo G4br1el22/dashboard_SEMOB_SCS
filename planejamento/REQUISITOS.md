@@ -1,23 +1,45 @@
-# Requisitos da implementação local
+# Requisitos
 
-| ID | Comportamento e critério de aceitação | Origem |
+## Funcionais
+
+| ID | Requisito | Onde está |
 | --- | --- | --- |
-| RF01–RF06 | Preservar importação auditável, tipagem e eleição de fonte; cinco testes originais aprovados | Importador existente |
-| RF07 | API solicita somente campos operacionais permitidos da view, com registro diário e fonte preferencial | Especificação Drive |
-| RF08 | Visão geral responde com indicadores, série diária e linhas no período | Modelos Dart |
-| RF09 | Passageiros, frota/viagens, financeiro e linhas consultam as mesmas regras | Modelos Dart |
-| RF10 | Dia, 7/15/30 dias, datas inclusivas até 366 dias, linha e segunda a sexta; rejeitar entradas inválidas | Filtros Dart e roteiro |
-| RF11 | Listar, gerar e baixar PDF/XLSX; arquivo usa o mesmo período e filtro da consulta | Produto e roteiro |
-| RF12 | Exibir fonte, última data disponível, carregamento, erro, nova tentativa e ausência de dados | Especificação Drive |
-| RF13 | Demo explícito, sem fallback silencioso de Mongo para números fictícios | Especificação Drive |
-| RNF01 | TLS validado no Atlas e servidor HTTP apenas em 127.0.0.1; publicação externa fora do escopo | Execução local |
-| RNF02 | URI somente backend/.env ignorado ou ambiente; entrada oculta pelo configurador | Segurança do plano |
-| RNF03 | Nenhuma escrita MongoDB pela aplicação; usuário deve ter leitura da view | Plano |
-| RNF06 | Cálculos Decimal; JSON decimal string; ausência diferente de zero | Plano e importador |
-| RNF07 | Limite de 366 dias, 200.000 registros, timeout 25 s e cache local de 15 s | Decisão de implementação |
-| RNF09 | Layout responsivo web e formatação pt-BR | Frontend existente |
-| RNF10–RNF12 | Serviços compartilhados, logs locais sem URI, testes e cobertura de lacunas | Plano |
+| RF01 | Importar os relatórios HTML recebidos da Smart Data | `backend/tools/import_semob.py` |
+| RF02 | Registrar de qual arquivo veio cada dado (caminho, período e hash SHA-256) | importador |
+| RF03 | Guardar a linha original junto com os valores já convertidos | importador |
+| RF04 | Converter datas para AAAA-MM-DD e valores para decimal exato | importador |
+| RF05 | Quando houver relatório mensal e diário do mesmo dia, usar um só | importador e `services/dashboard.py` |
+| RF06 | Reimportar o mesmo arquivo não cria registros duplicados | importador |
+| RF07 | A consulta não devolve o nome dos motoristas | view `dados_consulta` e `repositories/data.py` |
+| RF08 | Mostrar a visão geral com os indicadores do período | `/api/visao-geral`, tela Visão geral |
+| RF09 | Mostrar telas de frota e viagens, passageiros, financeiro e linhas | rotas e telas correspondentes |
+| RF10 | Filtrar por período, intervalo de datas, linha e dias úteis; comparar períodos | `models/schemas.py`, barra de filtros |
+| RF11 | Gerar e baixar relatório em PDF e XLSX com os mesmos filtros da tela | `services/reports.py`, tela Relatórios |
+| RF12 | Avisar quando não há dados, quando o período está incompleto e quando a API falha | moldura das telas |
+| RF13 | Ter um modo de demonstração com dados fictícios, identificado na tela | `DemoRepository` |
+| RF14 | Exigir login com usuário e senha para ver os dados | `routes/auth.py`, tela de login |
+| RF15 | Caber em uma TV sem rolagem e funcionar também no celular | `core/escala.dart` |
 
-Regras: padrão é o último dia disponível na fonte, sem fingir dados de ontem. Os períodos rápidos são janelas corridas de 1/7/15/30 dias até essa referência. Segunda a sexta não remove feriados. Ano anterior substitui 29/02 por 28/02. Período anterior usa janela contígua de igual duração. Base zero ou cobertura incompleta omitem percentual.
+## Não funcionais
 
-Sem receita/custo não há resultado ou cobertura. Sem cadastro não há manutenção nem idade. Sem definição de pontualidade/ocupação não há status automático. Somatórios de granularidades sobrepostas são proibidos.
+| ID | Requisito |
+| --- | --- |
+| RNF01 | Conexão com o MongoDB Atlas sempre com TLS |
+| RNF02 | Senhas e chaves ficam em `backend/.env`, que não vai para o Git |
+| RNF03 | O painel só lê o banco; quem escreve é o importador e o cadastro de usuários |
+| RNF04 | Senha de usuário guardada como hash (PBKDF2-SHA256 com sal); sessão por token JWT de 8 horas |
+| RNF05 | Bloqueio temporário depois de cinco senhas erradas |
+| RNF06 | Dinheiro e quilometragem em decimal exato, sem ponto flutuante |
+| RNF07 | Consulta limitada a 366 dias e 200 mil registros, com tempo máximo de 25 segundos |
+| RNF08 | Interface em português do Brasil, com números no formato brasileiro |
+| RNF09 | Backend separado em camadas: rotas, serviços e repositórios |
+| RNF10 | Dia sem dado não é tratado como zero |
+| RNF11 | Testes automatizados na API, no importador e no aplicativo |
+
+## Regras de cálculo
+
+- O período padrão termina no último dia que tem dado no banco, não no dia de hoje.
+- Semana, quinzena e mês são janelas de 7, 15 e 30 dias terminando nesse último dia.
+- "Seg a sex" tira sábados e domingos. Feriados continuam.
+- A variação percentual só aparece quando os dois períodos têm dado em todos os dias.
+- Com filtro de linha, passageiros e vendas ficam vazios, porque esses dados só existem para o município inteiro.

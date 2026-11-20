@@ -1,9 +1,34 @@
-# Visão e escopo da versão local
+# Visão e escopo
 
-A SEMOB-SCS precisa consultar relatórios operacionais sem consolidar manualmente arquivos a cada análise. O dashboard reúne indicadores por período e linha e permite exportar uma consulta reproduzível. O README e a documentação do produto são a origem dessa necessidade; não representam nova entrevista realizada nesta sessão.
+## Problema
 
-A versão local mantém Flutter e Python/FastAPI. Inclui visão geral, passageiros, frota e viagens, financeiro com indisponibilidades explícitas, linhas e relatórios PDF/XLSX. Inclui execução Windows por atalhos, leitura segura do MongoDB, modo de demonstração sintético identificado e tratamento de consulta vazia, erro e nova tentativa.
+A SEMOB de São Caetano do Sul fiscaliza o transporte coletivo do município. Os dados da operação chegam da empresa que consolida as informações (Smart Data) como relatórios HTML anexados em e-mails, separados por dia, quinzena e mês. Para saber quantos passageiros foram transportados em uma semana, por exemplo, alguém precisa abrir vários arquivos e somar na mão. Fica difícil perceber um desvio rápido e também apresentar os números ao secretário e ao prefeito.
 
-A jornada com Atlas foi validada após o usuário configurar o acesso local. Consultas, filtros, relatórios e downloads foram exercitados tanto com dados sintéticos determinísticos quanto com a base real. Não inclui aplicativo de passageiro, portal público, autenticação de equipes, coleta automática no Smart Data, envio de e-mail, liquidação bancária nem nova importação da base existente.
+## Objetivo
 
-Stakeholders descritos pelas fontes: gestão SEMOB, analistas e fiscais, equipe acadêmica, consolidadora Smart Data e munícipes como beneficiários indiretos. Os papéis do grupo são preservados como referência do plano. Não foram atribuídos novos trabalhos concluídos aos demais integrantes.
+Um painel que mostre os dados da operação de forma consolidada, por período e por linha, sem depender de abrir os relatórios um a um.
+
+## Quem usa
+
+- **Gestores da SEMOB**: acompanham os números gerais e levam para reuniões.
+- **Equipe técnica e fiscais**: olham linha por linha e geram relatórios.
+- **Smart Data**: fornece os relatórios de origem. Não usa o painel.
+- **Moradores**: não usam o painel, mas são quem se beneficia de uma fiscalização melhor.
+
+## O que o projeto faz
+
+- Importa os relatórios HTML para o MongoDB, sem duplicar dados quando o mesmo arquivo é importado de novo.
+- Mostra quilometragem, viagens, passageiros pagantes e não pagantes e vendas de créditos.
+- Filtra por dia, semana, quinzena, mês ou intervalo de datas, por linha e por dias úteis.
+- Compara com o período anterior ou com o mesmo período do ano anterior.
+- Gera relatório em PDF e planilha XLSX com os mesmos filtros da tela.
+- Exige login.
+- Funciona em TV, computador e celular.
+
+## O que ficou de fora
+
+- Buscar os dados direto na Smart Data. Hoje a importação parte dos arquivos recebidos.
+- Receita tarifária, custo, ocupação e pontualidade. Os relatórios recebidos não trazem esses dados.
+- Aplicativo para o passageiro.
+- Envio automático de relatórios por e-mail.
+- Publicação na internet. O painel roda na rede da secretaria.

@@ -1,16 +1,17 @@
 sequenceDiagram
-  actor Analista
-  participant UI as Flutter
-  participant API as FastAPI
-  participant R as Repositório
-  participant DB as dados_consulta
-  Analista->>UI: Seleciona período e linha
-  UI->>API: GET /api/visao-geral com filtros
-  API->>API: Valida limites e datas
-  API->>R: Consulta janela e comparação
-  R->>DB: find com projeção permitida
-  DB-->>R: Registros preferenciais diários
-  R-->>API: Dados tipados
-  API->>API: Eleição de família e soma Decimal
-  API-->>UI: JSON exato com cobertura e null
-  UI-->>Analista: Indicadores e limitações
+  actor Usuario as Usuário
+  participant App as Aplicativo Flutter
+  participant API as API FastAPI
+  participant DB as MongoDB
+  Usuario->>App: Informa usuário e senha
+  App->>API: POST /api/auth/login
+  API->>DB: Busca o usuário e confere o hash da senha
+  API-->>App: Token JWT
+  Usuario->>App: Escolhe período e linha
+  App->>API: GET /api/visao-geral (com o token)
+  API->>API: Valida o token e os filtros
+  API->>DB: Consulta a view dados_consulta
+  DB-->>API: Registros diários
+  API->>API: Escolhe a tabela de cada dia e soma em decimal
+  API-->>App: Indicadores, série por dia e linhas
+  App-->>Usuario: Painel atualizado

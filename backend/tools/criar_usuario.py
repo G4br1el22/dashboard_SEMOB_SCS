@@ -1,7 +1,10 @@
 """Cria ou atualiza um usuário do painel no MongoDB.
 
+Serve para criar o primeiro administrador. Depois disso os outros usuários
+são cadastrados pela tela "Usuários" do próprio painel.
+
 Uso, na raiz do projeto:
-    python -m backend.tools.criar_usuario maria "Maria Silva" --perfil gestor
+    python -m backend.tools.criar_usuario maria "Maria Silva" --perfil admin
 
 A senha é pedida no terminal e não aparece na tela. Precisa de uma conexão
 com permissão de escrita na coleção `usuarios` (variável MONGODB_URI_ADMIN,
@@ -20,7 +23,7 @@ def main():
     parser = argparse.ArgumentParser(description="Cria ou atualiza um usuário do painel SEMOB.")
     parser.add_argument("usuario")
     parser.add_argument("nome")
-    parser.add_argument("--perfil", default="consulta", choices=["consulta", "gestor", "admin"])
+    parser.add_argument("--perfil", default="consulta", choices=["consulta", "admin"])
     args = parser.parse_args()
 
     password = getpass("Senha: ")

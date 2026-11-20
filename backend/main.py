@@ -15,6 +15,7 @@ from backend.models.schemas import Filters, ReportRequest
 from backend.repositories.data import DemoRepository, MongoRepository
 from backend.repositories.users import DemoUsers, MongoUsers
 from backend.routes.auth import SESSAO_INVALIDA, bearer_token, create_auth
+from backend.routes.users import create_users_router
 from backend.services.auth import create_token, read_token
 from backend.services.dashboard import bounds, build_dashboard
 from backend.services.reports import ReportStore, TYPES
@@ -41,9 +42,10 @@ def create_app(settings=None, repository=None):
     app = FastAPI(title="SEMOB SCS API local", version="1.0.0", lifespan=lifespan)
     app.state.repository = repo
     app.add_middleware(CORSMiddleware, allow_origin_regex=r"https?://(localhost|127\.0\.0\.1)(:\d+)?",
-                       allow_methods=["GET", "POST"], allow_headers=["Content-Type", "Accept", "Authorization"])
+                       allow_methods=["GET", "POST", "PUT"], allow_headers=["Content-Type", "Accept", "Authorization"])
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=[*settings.hosts, "testserver"])
     app.include_router(auth_router)
+    app.include_router(create_users_router(users, require_user))
 
     @app.middleware("http")
     async def local_headers(request: Request, call_next):

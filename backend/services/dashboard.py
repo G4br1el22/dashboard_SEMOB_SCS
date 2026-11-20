@@ -118,16 +118,17 @@ def build_dashboard(repository, filters):
     active = [decimal_value(row.get("valores", {}).get("nrVeiculos")) for row in rows
               if row["tipo"] == "operacao_diaria"]
     active = [value for value in active if value is not None]
-    notices = ["Receita tarifária e custo operacional não têm fonte validada. Vendas de créditos são apresentadas separadamente.",
-               "Ocupação, pontualidade, frota cadastrada, manutenção e idade não possuem fonte validada."]
-    if filters.dias_uteis:
-        notices.append("Filtro de segunda a sexta; feriados não são excluídos.")
-    if any(metric["parcial"] for metric in metrics.values()):
-        notices.append("Há lacunas: os totais parciais somam apenas dias observados. Comparações incompletas são omitidas.")
-    if filters.linha:
-        notices.append("Filtro de linha exclui totais municipais sem identificação de linha.")
+    notices = []
     if repository.source == "demo":
-        notices.insert(0, "DEMONSTRAÇÃO: dados inteiramente sintéticos; sem conexão ao Atlas.")
+        notices.append("Dados de demonstração (fictícios).")
+    if filters.dias_uteis:
+        notices.append("Filtro de segunda a sexta. Feriados não são retirados.")
+    if any(metric["parcial"] for metric in metrics.values()):
+        notices.append("Alguns dias do período não têm dado. Os totais somam só os dias com dado "
+                       "e a comparação fica desativada.")
+    if filters.linha:
+        notices.append("Com filtro de linha, passageiros e vendas não aparecem: "
+                       "esses dados existem só para o município inteiro.")
     return {"data_inicio": start.isoformat(), "data_fim": end.isoformat(), "granularidade": "dia",
             "fonte": repository.source, "ultima_data_disponivel": latest.isoformat(),
             "consultado_em": datetime.now(timezone.utc).isoformat(), "sincronizado_em": None,

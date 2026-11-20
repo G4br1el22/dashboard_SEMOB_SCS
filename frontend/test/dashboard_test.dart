@@ -16,6 +16,7 @@ import 'package:dashboard_transporte/repositories/frota_viagens_repository.dart'
 import 'package:dashboard_transporte/repositories/linhas_repository.dart';
 import 'package:dashboard_transporte/repositories/passageiros_repository.dart';
 import 'package:dashboard_transporte/repositories/relatorios_repository.dart';
+import 'package:dashboard_transporte/repositories/usuarios_repository.dart';
 import 'package:dashboard_transporte/repositories/visao_geral_repository.dart';
 import 'package:dashboard_transporte/screens/financeiro.dart';
 import 'package:dashboard_transporte/screens/frota_viagens.dart';
@@ -23,6 +24,7 @@ import 'package:dashboard_transporte/screens/linhas.dart';
 import 'package:dashboard_transporte/screens/login.dart';
 import 'package:dashboard_transporte/screens/passageiros.dart';
 import 'package:dashboard_transporte/screens/relatorios.dart';
+import 'package:dashboard_transporte/screens/usuarios.dart';
 import 'package:dashboard_transporte/screens/visao_geral.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -117,6 +119,14 @@ class AuthFake implements AuthRepository {
   Future<StatusFonte> status() async => const StatusFonte(demonstracao: true);
 }
 
+class UsuariosFake extends MockUsuariosRepository {
+  UsuariosFake() {
+    for (var i = 1; i <= 30; i++) {
+      criar(usuario: 'fiscal$i', nome: 'Fiscal $i', senha: 'x', perfil: 'consulta');
+    }
+  }
+}
+
 /// Monta a tela do mesmo jeito que o app: com o tema e a escala de TV.
 Widget app(Widget tela) => MaterialApp(
       theme: temaPainel(),
@@ -138,6 +148,7 @@ List<Widget> todasAsTelas() => [
       FinanceiroScreen(repository: FinanceiroFake()),
       LinhasScreen(repository: LinhasFake()),
       RelatoriosScreen(repository: RelatoriosFake()),
+      UsuariosScreen(repository: UsuariosFake()),
     ];
 
 void main() {
@@ -233,6 +244,36 @@ void main() {
       }
     });
   }
+
+  testWidgets('administrador cria um usuário pela tela', (tester) async {
+    tamanhoDaTela(tester, 1366, 768);
+    final repo = MockUsuariosRepository();
+    await tester.pumpWidget(app(UsuariosScreen(repository: repo)));
+    await tester.pumpAndSettle();
+    expect(find.text('demo'), findsOneWidget);
+
+    await tester.tap(find.text('Novo usuário'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Salvar'));
+    await tester.pump();
+    expect(find.text('De 3 a 40 caracteres, sem espaços'), findsOneWidget);
+    expect(find.text('Pelo menos 8 caracteres'), findsWidgets);
+
+    await tester.enterText(find.widgetWithText(TextFormField, 'Login'), 'ana');
+    await tester.enterText(
+        find.widgetWithText(TextFormField, 'Nome completo'), 'Ana Souza');
+    await tester.enterText(
+        find.widgetWithText(TextFormField, 'Senha'), 'senha-de-teste');
+    await tester.tap(find.widgetWithText(FilledButton, 'Salvar'));
+    await tester.pumpAndSettle();
+    expect(find.text('ana'), findsOneWidget);
+    expect((await repo.listar()).map((u) => u.usuario), ['demo', 'ana']);
+
+    await tester.tap(find.text('Desativar').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Desativado'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('login valida campos vazios e mostra o erro da API',
       (tester) async {

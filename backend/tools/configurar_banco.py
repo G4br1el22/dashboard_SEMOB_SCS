@@ -41,7 +41,7 @@ def main():
     save_config(uri, database)
     print("Configuração salva. Última data disponível:", result["ultima_data"])
     print("Conciliação de quilometragem:", result["conciliacao_km"])
-    print("Feche a aplicação com Parar SEMOB.cmd e abra Iniciar SEMOB.cmd.")
+    print("Se o painel estiver aberto, rode abrir-semob -reiniciar para usar a nova configuração.")
     return 0
 
 

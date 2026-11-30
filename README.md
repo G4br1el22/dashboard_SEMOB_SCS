@@ -28,17 +28,41 @@ O painel foi pensado para ficar aberto em uma TV: em telas largas tudo cabe sem 
 
 ## Como rodar no Windows
 
-Precisa de Python 3.13 e Git instalados.
+Precisa só do Git. Os comandos são dados na pasta do projeto, no PowerShell ou no Prompt de Comando.
 
-1. Dê dois cliques em `Instalar SEMOB.cmd`. Ele cria o ambiente Python, baixa o Flutter se não houver, roda os testes e compila o aplicativo web.
-2. Para ver o painel com dados fictícios, abra `Demonstracao SEMOB.cmd`. O endereço é http://127.0.0.1:8766 e o usuário de demonstração está em `backend/.env.example`.
-3. Para usar o banco real:
-   - abra `Configurar MongoDB.cmd` e informe usuário, senha e endereço do cluster;
-   - defina o administrador inicial em `backend/.env` (`SEMOB_ADMIN_USUARIO` e `SEMOB_ADMIN_SENHA`);
-   - abra `Iniciar SEMOB.cmd` (http://127.0.0.1:8765).
-4. `Parar SEMOB.cmd` encerra os servidores.
+```powershell
+git clone https://github.com/G4br1el22/dashboard_SEMOB_SCS.git
+cd dashboard_SEMOB_SCS
+.\instalar
+```
 
-Para acessar de outro aparelho na mesma rede (TV ou celular), inicie com `start.ps1 -Rede` e abra `http://IP-DO-COMPUTADOR:8765`.
+O `instalar` mostra um painel com o andamento e faz, nesta ordem:
+
+1. procura o Python 3.13 e, se não houver, pergunta e instala para o usuário;
+2. cria o ambiente virtual `.venv` na pasta do projeto;
+3. instala as dependências da API dentro do `.venv` (`backend/requirements-lock.txt`);
+4. baixa o Flutter 3.47.9 para a pasta `.tools` do projeto, se a máquina não tiver essa versão;
+5. compila o aplicativo web;
+6. roda os testes. A instalação só termina se todos passarem.
+
+A primeira vez demora, principalmente pelo download do Flutter. Se alguma etapa falhar, é só corrigir e rodar `.\instalar` de novo: o que já foi feito é reaproveitado.
+
+Depois de instalado:
+
+```powershell
+.\abrir-semob
+```
+
+Esse comando confere se existe o arquivo `backend/.env`, testa a conexão com o banco, sobe a API e abre o painel no navegador padrão (http://127.0.0.1:8765). O `.env` tem a conexão com o MongoDB Atlas e o administrador inicial; ele não vai para o repositório, e o modelo está em `backend/.env.example`. O IP da rede precisa estar liberado no Atlas.
+
+| Comando | O que faz |
+| --- | --- |
+| `.\abrir-semob` | Abre o painel com os dados reais |
+| `.\abrir-semob -demo` | Abre com dados fictícios, sem banco (http://127.0.0.1:8766; o usuário está em `backend/.env.example`) |
+| `.\abrir-semob -rede` | Libera o acesso de outros aparelhos da mesma rede, como TV e celular, e mostra o endereço |
+| `.\abrir-semob -parar` | Encerra os servidores |
+
+No Prompt de Comando os comandos são os mesmos, sem o `.\` na frente.
 
 ### Pelo VS Code
 
@@ -62,12 +86,14 @@ Toda rota de dados exige login. A senha é guardada no banco apenas como hash (P
 
 ## Testes
 
+O `.\instalar` roda todos os testes no fim. Para rodar à mão, na pasta do projeto:
+
 ```powershell
 .venv\Scripts\python.exe -m pytest -q
 .venv\Scripts\python.exe -m unittest discover -s backend/tools -p test_import_semob.py
 cd frontend
-flutter analyze
-flutter test
+..\.tools\flutter\bin\flutter analyze
+..\.tools\flutter\bin\flutter test
 ```
 
 São 47 testes da API, 5 do importador e 11 do aplicativo. Os do aplicativo conferem, entre outras coisas, que nenhuma tela precisa de rolagem em quatro tamanhos de tela (notebook, TV Full HD, 16:10 e 4:3).
@@ -75,6 +101,9 @@ São 47 testes da API, 5 do importador e 11 do aplicativo. Os do aplicativo conf
 ## Organização das pastas
 
 ```
+instalar.cmd         prepara o projeto na máquina
+abrir-semob.cmd      sobe a API e abre o painel no navegador
+scripts/             os dois scripts PowerShell chamados pelos comandos acima
 backend/
   main.py            aplicação FastAPI e rotas
   config/            configuração e conexão com o MongoDB

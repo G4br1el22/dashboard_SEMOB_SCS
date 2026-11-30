@@ -90,7 +90,6 @@ frontend/
   lib/screens/       login, as seis telas do painel e a tela de usuários
   lib/widgets/       componentes reutilizados pelas telas
   test/              testes do aplicativo
-planejamento/        requisitos, casos de uso, dicionário de dados e modelos
 ```
 
 O contrato da API está em [API_CONTRATO.md](API_CONTRATO.md).

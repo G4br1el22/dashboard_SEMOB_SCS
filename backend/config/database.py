@@ -66,7 +66,7 @@ class DataUnavailable(Exception):
 
 def connect(settings):
     if not settings.uri or "USUARIO:SENHA" in settings.uri:
-        raise DataUnavailable("MongoDB não configurado. Execute Configurar MongoDB.cmd na pasta do projeto.")
+        raise DataUnavailable("MongoDB não configurado. Coloque o arquivo .env na pasta backend.")
     try:
         return MongoClient(settings.uri, tls=True, tlsAllowInvalidCertificates=False,
                            tlsAllowInvalidHostnames=False, serverSelectionTimeoutMS=7000,

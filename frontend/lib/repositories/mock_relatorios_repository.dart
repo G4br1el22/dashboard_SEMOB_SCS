@@ -79,6 +79,6 @@ class MockRelatoriosRepository implements RelatoriosRepository {
   }
 
   @override
-  Uri? urlDownload(RelatorioGerado relatorio) =>
+  Future<Uri?> linkDownload(RelatorioGerado relatorio) async =>
       null; // sem arquivo real no mock
 }

@@ -92,3 +92,14 @@ String fmtHa(DateTime t) {
   if (h < 24) return 'há $h h';
   return 'há ${h ~/ 24} d';
 }
+
+/// Quilometragem para os cartões: sem casas decimais acima de mil.
+String fmtKm(num? v) =>
+    v == null ? '—' : '${v.abs() >= 1000 ? fmtInt(v) : fmtDecimal(v)} km';
+
+/// Valor em reais para os cartões: centavos só aparecem abaixo de mil.
+String fmtReais(num? v) =>
+    v == null ? '—' : 'R\$ ${v.abs() >= 1000 ? fmtInt(v) : fmtDecimal2(v)}';
+
+/// "08/09/2026"
+String fmtData(DateTime d) => DateFormat('dd/MM/yyyy').format(d);

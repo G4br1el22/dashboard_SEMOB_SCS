@@ -73,6 +73,9 @@ class VisaoGeralData {
   final KpiModel naoPagantes;
   final KpiModel receita;
   final KpiModel custo;
+
+  /// Valor das vendas de créditos de transporte no período.
+  final KpiModel? vendasCreditos;
   final List<PontoDemanda> serie;
   final List<PontoFinanceiro> financeiro;
   final List<LinhaDesempenho> linhas;
@@ -88,14 +91,11 @@ class VisaoGeralData {
     required this.naoPagantes,
     required this.receita,
     required this.custo,
+    this.vendasCreditos,
     required this.serie,
     required this.financeiro,
     required this.linhas,
   });
-
-  /// Ordem em que os 6 cartões aparecem na tela.
-  List<KpiModel> get kpis =>
-      [quilometragem, viagens, pagantes, naoPagantes, receita, custo];
 
   /// Veja o contrato completo em API_CONTRATO.md
   factory VisaoGeralData.fromJson(Map<String, dynamic> j) => VisaoGeralData(
@@ -118,6 +118,10 @@ class VisaoGeralData {
             titulo: 'Custo operacional',
             formato: KpiFormato.moeda,
             altaEhBoa: false),
+        vendasCreditos: j['vendas_creditos'] == null
+            ? null
+            : KpiModel.fromJson(j['vendas_creditos'],
+                titulo: 'Vendas de créditos', formato: KpiFormato.moeda),
         serie:
             (j['serie'] as List).map((e) => PontoDemanda.fromJson(e)).toList(),
         financeiro: (j['financeiro'] as List)

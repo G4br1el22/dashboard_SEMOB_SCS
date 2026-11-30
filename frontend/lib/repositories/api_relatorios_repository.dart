@@ -2,13 +2,13 @@ import '../models/filtros.dart';
 import 'package:dio/dio.dart';
 
 import '../core/api_client.dart';
-import '../core/config.dart';
 import '../models/relatorios_data.dart';
 import 'api_helpers.dart';
 import 'relatorios_repository.dart';
 
 /// GET  /api/relatorios                 -> tipos + recentes
 /// POST /api/relatorios/gerar           -> gera e devolve o documento
+/// GET  /api/relatorios/{id}/link       -> link temporário de download
 /// GET  /api/relatorios/{id}/download   -> arquivo (aberto pelo navegador)
 /// Formato dos JSONs em API_CONTRATO.md
 class ApiRelatoriosRepository implements RelatoriosRepository {
@@ -31,6 +31,9 @@ class ApiRelatoriosRepository implements RelatoriosRepository {
   }
 
   @override
-  Uri? urlDownload(RelatorioGerado r) => Uri.base
-      .resolve('${AppConfig.apiBaseUrl}/api/relatorios/${r.id}/download');
+  Future<Uri?> linkDownload(RelatorioGerado r) async {
+    final json =
+        await apiGetJson(_dio, '/api/relatorios/${r.id}/link', const {});
+    return Uri.base.resolve('${ApiClient.enderecoBase}${json['url']}');
+  }
 }

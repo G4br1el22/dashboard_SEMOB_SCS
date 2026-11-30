@@ -12,8 +12,9 @@ abstract class RelatoriosRepository {
   Future<RelatorioGerado> gerar(String tipoId,
       [FiltrosDashboard filtros = const FiltrosDashboard()]);
 
-  /// Link de download do documento. null = sem download (modo mock).
-  Uri? urlDownload(RelatorioGerado relatorio);
+  /// Pede à API um link temporário para baixar o documento.
+  /// null = sem download (modo mock).
+  Future<Uri?> linkDownload(RelatorioGerado relatorio);
 }
 
 /// Escolhe mock ou API conforme --dart-define=USE_MOCK (padrão: mock).

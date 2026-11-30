@@ -1,4 +1,4 @@
-param([switch]$Demo, [switch]$Stop, [switch]$NoBrowser, [switch]$Restart)
+param([switch]$Demo, [switch]$Stop, [switch]$NoBrowser, [switch]$Restart, [switch]$Rede)
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
 $pythonPath = Join-Path $PSScriptRoot '.venv/Scripts/python.exe'
@@ -45,7 +45,10 @@ try {
 }
 if (!$alive) {
     $env:SEMOB_SOURCE = $source
-    $process = Start-Process -FilePath $pythonPath -ArgumentList @('-m','uvicorn','backend.main:app','--host','127.0.0.1','--port',"$port") -WorkingDirectory $PSScriptRoot -WindowStyle Hidden -PassThru -RedirectStandardOutput "$localPath/server-$source.log" -RedirectStandardError "$localPath/server-$source-error.log"
+    # -Rede libera o acesso de outros aparelhos da mesma rede (TV, celular).
+    $bind = if ($Rede) { '0.0.0.0' } else { '127.0.0.1' }
+    if ($Rede) { $env:SEMOB_HOSTS = '*' }
+    $process = Start-Process -FilePath $pythonPath -ArgumentList @('-m','uvicorn','backend.main:app','--host',$bind,'--port',"$port") -WorkingDirectory $PSScriptRoot -WindowStyle Hidden -PassThru -RedirectStandardOutput "$localPath/server-$source.log" -RedirectStandardError "$localPath/server-$source-error.log"
     @{pid=$process.Id; port=$port; source=$source; url=$url} | ConvertTo-Json | Set-Content -LiteralPath "$localPath/server-$source.json"
     for ($attempt=0; $attempt -lt 40; $attempt++) {
         Start-Sleep -Milliseconds 250
@@ -54,4 +57,8 @@ if (!$alive) {
     if (!$alive) { throw "Servidor nao iniciou. Consulte backend/local/server-$source-error.log" }
 }
 Write-Output "SEMOB em $url (fonte: $source)"
+if ($Rede) {
+    $ip = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.PrefixOrigin -in 'Dhcp','Manual' -and $_.IPAddress -notlike '169.*' } | Select-Object -First 1).IPAddress
+    if ($ip) { Write-Output "Na rede: http://${ip}:$port" }
+}
 if (!$NoBrowser) { Start-Process $url }

@@ -14,6 +14,8 @@ $VersaoPython = '3.13'
 $VersaoFlutter = '3.47.9'
 $InstaladorPython = 'https://www.python.org/ftp/python/3.13.5/python-3.13.5-amd64.exe'
 $venvPython = Join-Path $raiz '.venv\Scripts\python.exe'
+$FlutterLocal = Join-Path $raiz '.tools\flutter'
+$MarcaFlutter = Join-Path $raiz '.tools\flutter-baixado.txt'
 $inicio = Get-Date
 
 $etapas = @(
@@ -139,10 +141,12 @@ function Find-Flutter {
     if ($FlutterSdk) { $lista += $FlutterSdk }
     $anotado = Join-Path $raiz 'backend\local\flutter-sdk.txt'
     if (Test-Path -LiteralPath $anotado) { $lista += (Get-Content -LiteralPath $anotado -Raw).Trim() }
-    $lista += (Join-Path $raiz '.tools\flutter')
     foreach ($sdk in $lista) {
         if ($sdk -and (Test-Path -LiteralPath (Join-Path $sdk 'bin\flutter.bat'))) { return $sdk }
     }
+    # O Flutter baixado pelo instalador so vale se o download terminou (arquivo de marca).
+    if ((Test-Path -LiteralPath $MarcaFlutter) -and ((Get-Content -LiteralPath $MarcaFlutter -Raw).Trim() -eq $VersaoFlutter) -and
+        (Test-Path -LiteralPath (Join-Path $FlutterLocal 'bin\flutter.bat'))) { return $FlutterLocal }
     # Um Flutter ja instalado na maquina so serve se for da mesma versao.
     $noPath = Get-Command flutter -ErrorAction SilentlyContinue
     if ($noPath) {
@@ -219,13 +223,21 @@ Invoke-Etapa 3 {
         return
     }
     if (!(Get-Command git -ErrorAction SilentlyContinue)) { throw 'O Git e necessario para baixar o Flutter. Instale o Git e rode .\instalar de novo.' }
-    $destino = Join-Path $raiz '.tools\flutter'
-    if (Test-Path -LiteralPath $destino) { Remove-Item -LiteralPath $destino -Recurse -Force }
+    # Sobra de um download interrompido. O cmd apaga caminhos longos que o PowerShell 5.1 nao consegue.
+    if (Test-Path -LiteralPath $FlutterLocal) { & cmd /c rd /s /q "\\?\$FlutterLocal" }
+    if (Test-Path -LiteralPath $MarcaFlutter) { Remove-Item -LiteralPath $MarcaFlutter -Force }
+    if ($raiz.Length -gt 90) {
+        Write-Host '  Aviso: a pasta do projeto esta em um caminho comprido. Se o Flutter falhar, clone o projeto' -ForegroundColor Yellow
+        Write-Host '  em um caminho curto (por exemplo C:\semob) e rode .\instalar de novo.' -ForegroundColor Yellow
+    }
     Write-Host "  Baixando o Flutter $VersaoFlutter para a pasta .tools do projeto. Sao mais de 1 GB; pode levar varios minutos."
-    & git clone --depth 1 --branch $VersaoFlutter https://github.com/flutter/flutter.git $destino
+    # O repositorio do Flutter tem caminhos maiores que o limite antigo do Windows.
+    & git clone -c core.longpaths=true --depth 1 --branch $VersaoFlutter https://github.com/flutter/flutter.git $FlutterLocal
     Assert-Saida "download do Flutter $VersaoFlutter"
-    $script:Flutter = $destino
-    $script:Nota = $destino
+    New-Item -ItemType Directory -Path (Split-Path -Parent $MarcaFlutter) -Force | Out-Null
+    Set-Content -LiteralPath $MarcaFlutter -Value $VersaoFlutter -Encoding ASCII
+    $script:Flutter = $FlutterLocal
+    $script:Nota = $FlutterLocal
 }
 
 # O cache de pacotes do Dart tambem fica dentro do projeto.
